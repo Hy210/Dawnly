@@ -1,27 +1,207 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dawnly · 알람 스튜디오</title>
-<link rel="stylesheet" href="/web/style.css">
-<svg style="display:none">{% include 'icons.html' %}</svg>
-<header><nav><strong><i data-i="sunrise"></i>Dawnly</strong><button id="studio" class="on"><i data-i="audio-lines"></i>스튜디오</button><button id="library"><i data-i="library"></i>보관함</button><button id="mobile" class="outline"><i data-i="smartphone"></i><span>모바일 연결</span></button></nav></header>
-<main>
-<section id="editor">
-<div class="hero"><h1>나만의 알람 만들기</h1><p>좋아하는 소리로 아침을 시작하세요.</p></div>
-<article>
-<div class="row"><h2>소스</h2><span id="sourceLabel">YouTube 구간 지정 · 원본 파일 편집</span></div>
-<form id="load"><label class="field"><i data-i="link-2"></i><input id="url" placeholder="YouTube 링크 붙여넣기" aria-label="유튜브 링크"><button class="purple">불러오기 <i data-i="arrow-right"></i></button></label><span>또는</span><button type="button" class="outline" id="browse"><i data-i="folder-open"></i>파일 선택</button></form>
-<input id="file" hidden type="file" accept="video/*,audio/*,.mkv,.m4a,.flac">
-<div id="video" hidden></div><div id="marks" hidden><button class="outline" id="markA">현재 위치를 시작으로</button> <button class="outline" id="markB">현재 위치를 끝으로</button></div><p id="hint" hidden>영상에서 구간을 정한 뒤, 같은 내용의 원본 파일을 선택하면 파형 편집과 MP3 저장이 가능합니다.</p>
-<hr>
-<div class="row"><h2>구간 편집</h2><div class="presets" id="presets"></div></div>
-<div id="track"><canvas id="wave"></canvas><div id="selection"><b id="left"></b><b id="right"></b></div><div id="cursor"></div></div>
-<div class="row" id="scale"></div>
-<div class="controls"><button id="play" class="purple" title="구간 미리 듣기"><i data-i="play"></i></button><button id="loop" title="반복 재생" aria-pressed="false"><i data-i="repeat"></i></button><div id="times"></div></div>
-<details><summary><i data-i="sliders-horizontal"></i>오디오 설정 <small id="summary"></small><i data-i="chevron-down"></i></summary>
-<div class="options"><label>페이드 인 (초)<input type="number" id="fi" value="2" min="0" max="30" step=".1"></label><label>페이드 아웃 (초)<input type="number" id="fo" value="2" min="0" max="30" step=".1"></label><label>볼륨 (%)<input type="number" id="volume" value="100" min="0" max="200"></label><label><input type="checkbox" id="normalize"> 음량 정규화</label></div></details>
-<div class="bottom"><label class="field"><i data-i="music"></i><input id="name" maxlength="80" placeholder="알람 이름" aria-label="알람 이름"><span>.mp3</span></label><button class="purple" id="save"><i data-i="scissors"></i>알람음 만들기</button></div>
-</article></section>
-<section id="shelf" hidden><h1>보관함</h1><p>PC에 저장한 알람음을 다시 듣고 휴대폰으로 전송하세요.</p><article id="list"></article></section>
-<footer>Dawnly &nbsp; · &nbsp; MP3 192 kbps</footer>
-</main>
-<dialog id="modal"><button id="close" aria-label="닫기"><i data-i="x"></i></button><h2 id="title"></h2><div id="content"></div></dialog>
-<div id="toast" hidden role="status"></div>
-<script src="/web/app.js"></script></html>
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Dawnly · 알람 스튜디오
+  </title>
+  <meta name="theme-color" content="#0a0c11" /><link rel="manifest" href="/manifest.webmanifest" /><link
+    rel="icon"
+    href="/192.png"
+  /><link rel="stylesheet" href="/web/style.css" />
+  <svg style="display: none">{% include 'icons.html' %}</svg>
+  <header>
+    <nav>
+      <strong
+        ><em class="logo" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></em>Dawnly</strong
+      ><button id="studio" class="on"><i data-i="audio-lines"></i>편집기</button
+      ><button id="library"><i data-i="library"></i>보관함</button
+      ><button title="앱 설치" id="mobile" class="outline">
+        <i data-i="smartphone"></i><span>앱 설치</span>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section id="editor">
+      <div id="start">
+        <button type="button" id="browse" class="outline"><i data-i="folder-open"></i>파일 열기</button>
+        <form id="load">
+          <i data-i="link-2"></i
+          ><input
+            type="url"
+            id="url"
+            placeholder="파일 주소 또는 YouTube 링크 붙여넣기"
+            aria-label="유튜브 또는 파일 링크"
+          /><button title="링크 열기"><span>불러오기</span><i data-i="arrow-right"></i></button>
+        </form>
+      </div>
+      <div id="importBar" hidden>
+        <span id="importMessage" role="status"></span>
+        <button id="cancelImport" class="outline">취소</button>
+        <button id="videoOnly" class="outline" hidden>영상으로 구간 지정</button>
+      </div>
+      <input id="file" hidden type="file" accept="video/*,audio/*,.mkv,.m4a,.flac" />
+      <article id="edit">
+        <div id="video" hidden></div>
+        <div id="marks" hidden>
+          <button class="outline" id="markA">현재 위치를 시작으로</button>
+          <button class="outline" id="markB">현재 위치를 끝으로</button>
+        </div>
+        <p id="hint" hidden>
+          영상에서 구간을 정한 뒤, 같은 내용의 원본 파일을 선택하면 파형 편집과 MP3 저장이 가능합니다.
+        </p>
+        <p id="notice" hidden></p>
+        <div class="desk">
+          <div class="console">
+            <div class="source">
+              <i data-i="audio-lines"></i>
+              <h2 id="sourceLabel"></h2>
+              <small id="sample">샘플</small
+              ><button id="back" title="샘플로 돌아가기" hidden><i data-i="x"></i></button
+              ><span id="length"></span>
+            </div>
+            <div class="waveTools">
+              <div>
+                <button id="setStart" title="재생 위치를 시작점으로 지정 (I)">여기서 시작</button
+                ><button id="setEnd" title="재생 위치를 종료점으로 지정 (O)">여기서 종료</button>
+              </div>
+              <div>
+                <button id="zoomOut" aria-label="파형 축소">−</button
+                ><button id="zoomReset" title="전체 파형 보기">전체</button
+                ><button id="zoomIn" aria-label="파형 확대">+</button
+                ><button id="zoomFit" title="선택 구간 확대" aria-label="선택 구간 확대">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M4 5v14M20 5v14M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="ruler"><div class="row" id="scale"></div></div>
+            <div id="track" aria-label="파형을 눌러 이동하고 손잡이를 끌어 구간 조절">
+              <canvas id="wave"></canvas>
+              <div id="selection">
+                <svg class="fadeLine" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline id="envelope" vector-effect="non-scaling-stroke" /></svg
+                ><b id="left" tabindex="0" role="slider" aria-label="파형 시작점"><i></i></b
+                ><b id="right" tabindex="0" role="slider" aria-label="파형 종료점"><i></i></b>
+              </div>
+              <div id="cursor"></div>
+              <div id="guide" hidden><span></span></div>
+              <div id="moveRange" tabindex="0" role="slider" aria-label="선택 구간 이동">
+                <span>↔ <em>구간 이동</em></span>
+              </div>
+            </div>
+            <div id="pan" hidden>
+              <div id="panSelection"></div>
+              <div id="viewBox"></div>
+            </div>
+            <div class="controls">
+              <output id="progress" aria-live="off"></output>
+              <div class="transport">
+                <button id="reset" title="구간 처음부터 재생" aria-label="구간 처음부터 재생">
+                  <svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z" /></svg></button
+                ><button id="play" class="primary" title="구간 미리 듣기" aria-label="재생">
+                  <i data-i="play"></i></button
+                ><button id="loop" title="반복 재생" aria-label="반복 재생" aria-pressed="false">
+                  <i data-i="repeat"></i>
+                </button>
+              </div>
+              <div class="presets" id="presets"><button id="fullRange" title="전체 구간 선택">전체</button></div>
+            </div>
+          </div>
+          <div class="inspector">
+            <div class="trimTitle">
+              <h3>구간 조절</h3>
+              <div class="history">
+                <button id="undo" title="구간 실행 취소 (Ctrl+Z)" aria-label="구간 실행 취소" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" /></svg>
+                </button>
+                <button
+                  id="redo"
+                  title="구간 다시 실행 (Ctrl+Shift+Z)"
+                  aria-label="구간 다시 실행"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24"><path d="M16 5l5 5-5 5m5-5H10a6 6 0 0 0 0 12h3" /></svg>
+                </button>
+              </div>
+              <label class="switch"
+                ><input id="keep" type="checkbox" role="switch" checked /><span></span>편집 중 재생
+                유지</label
+              >
+            </div>
+            <div id="times"></div>
+            <details>
+              <summary>
+                <i data-i="sliders-horizontal"></i>오디오 설정 <small id="summary"></small
+                ><i data-i="chevron-down"></i>
+              </summary>
+              <div class="options">
+                <label class="fader"
+                  ><span
+                    ><svg viewBox="0 0 24 24"><path d="M3 18L20 5M3 21h18" /></svg>페이드 인</span
+                  ><output id="fiValue" for="fi"></output
+                  ><input type="range" id="fi" aria-label="페이드 인" value="2" min="0" max="30" step="0.1"
+                /></label>
+                <label class="fader"
+                  ><span
+                    ><svg viewBox="0 0 24 24"><path d="M3 5l17 13M3 21h18" /></svg>페이드 아웃</span
+                  ><output id="foValue" for="fo"></output
+                  ><input
+                    type="range"
+                    id="fo"
+                    aria-label="페이드 아웃"
+                    value="2"
+                    min="0"
+                    max="30"
+                    step="0.1"
+                /></label>
+                <label class="fader"
+                  ><span
+                    ><svg viewBox="0 0 24 24"><path d="M3 18v-3m5 3v-7m5 7V8m5 10V4" /></svg>볼륨</span
+                  ><output id="volumeValue" for="volume"></output
+                  ><input type="range" id="volume" aria-label="볼륨" value="100" min="0" max="200" step="1"
+                /></label>
+                <p id="fadeNote" hidden></p>
+                <div class="mixFoot">
+                  <label class="switch"
+                    ><input type="checkbox" id="normalize" role="switch" /><span></span>저장 시 음량
+                    정규화</label
+                  ><button id="clearMix">기본값 복원</button>
+                </div>
+              </div>
+            </details>
+            <div class="bottom">
+              <label class="field"
+                ><i data-i="music"></i
+                ><input id="name" maxlength="80" placeholder="알람 이름" aria-label="알람 이름" /><span
+                  >.mp3</span
+                ></label
+              ><button class="primary" id="save"><i data-i="scissors"></i>MP3 만들기</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <div id="recent">
+        <div class="row">
+          <h2>최근 알람음</h2>
+          <button id="all">보관함 보기 <i data-i="arrow-right"></i></button>
+        </div>
+        <div id="last"></div>
+      </div>
+    </section>
+    <section id="shelf" hidden>
+      <h1>보관함</h1>
+      <p>이 브라우저에 저장됩니다. 중요한 알람음은 MP3로 다운로드하세요.</p>
+      <article id="list"></article>
+    </section>
+    <footer>
+      <span>최대 128 MB</span><span id="urlMode">YouTube는 구간 지정만 지원</span><span>MP3 · 192 kbps</span>
+    </footer>
+  </main>
+  <dialog id="modal">
+    <button id="close" aria-label="닫기"><i data-i="x"></i></button>
+    <h2 id="title"></h2>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+  <script type="module" src="/web/app.js"></script>
+</html>

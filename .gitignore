@@ -12,3 +12,12 @@ dist/
 /desktop.png
 /mobile.png
 /download.png
+.wrangler/
+.dev.vars*
+.env*
+/site/
+/public/
+/index.html
+*.tmp
+/editor.png
+/edit-mobile.png
