@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dawnly · 알람 스튜디오</title>
+<link rel="stylesheet" href="/web/style.css">
+<svg style="display:none">{% include 'icons.html' %}</svg>
+<header><nav><strong><i data-i="sunrise"></i>Dawnly</strong><button id="studio" class="on"><i data-i="audio-lines"></i>스튜디오</button><button id="library"><i data-i="library"></i>보관함</button><button id="mobile" class="outline"><i data-i="smartphone"></i><span>모바일 연결</span></button></nav></header>
+<main>
+<section id="editor">
+<div class="hero"><h1>나만의 알람 만들기</h1><p>좋아하는 소리로 아침을 시작하세요.</p></div>
+<article>
+<div class="row"><h2>소스</h2><span id="sourceLabel">YouTube 구간 지정 · 원본 파일 편집</span></div>
+<form id="load"><label class="field"><i data-i="link-2"></i><input id="url" placeholder="YouTube 링크 붙여넣기" aria-label="유튜브 링크"><button class="purple">불러오기 <i data-i="arrow-right"></i></button></label><span>또는</span><button type="button" class="outline" id="browse"><i data-i="folder-open"></i>파일 선택</button></form>
+<input id="file" hidden type="file" accept="video/*,audio/*,.mkv,.m4a,.flac">
+<div id="video" hidden></div><div id="marks" hidden><button class="outline" id="markA">현재 위치를 시작으로</button> <button class="outline" id="markB">현재 위치를 끝으로</button></div><p id="hint" hidden>영상에서 구간을 정한 뒤, 같은 내용의 원본 파일을 선택하면 파형 편집과 MP3 저장이 가능합니다.</p>
+<hr>
+<div class="row"><h2>구간 편집</h2><div class="presets" id="presets"></div></div>
+<div id="track"><canvas id="wave"></canvas><div id="selection"><b id="left"></b><b id="right"></b></div><div id="cursor"></div></div>
+<div class="row" id="scale"></div>
+<div class="controls"><button id="play" class="purple" title="구간 미리 듣기"><i data-i="play"></i></button><button id="loop" title="반복 재생" aria-pressed="false"><i data-i="repeat"></i></button><div id="times"></div></div>
+<details><summary><i data-i="sliders-horizontal"></i>오디오 설정 <small id="summary"></small><i data-i="chevron-down"></i></summary>
+<div class="options"><label>페이드 인 (초)<input type="number" id="fi" value="2" min="0" max="30" step=".1"></label><label>페이드 아웃 (초)<input type="number" id="fo" value="2" min="0" max="30" step=".1"></label><label>볼륨 (%)<input type="number" id="volume" value="100" min="0" max="200"></label><label><input type="checkbox" id="normalize"> 음량 정규화</label></div></details>
+<div class="bottom"><label class="field"><i data-i="music"></i><input id="name" maxlength="80" placeholder="알람 이름" aria-label="알람 이름"><span>.mp3</span></label><button class="purple" id="save"><i data-i="scissors"></i>알람음 만들기</button></div>
+</article></section>
+<section id="shelf" hidden><h1>보관함</h1><p>PC에 저장한 알람음을 다시 듣고 휴대폰으로 전송하세요.</p><article id="list"></article></section>
+<footer>Dawnly &nbsp; · &nbsp; MP3 192 kbps</footer>
+</main>
+<dialog id="modal"><button id="close" aria-label="닫기"><i data-i="x"></i></button><h2 id="title"></h2><div id="content"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="/web/app.js"></script></html>

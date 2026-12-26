@@ -1,0 +1,14 @@
+.venv/
+build/
+node_modules/
+__pycache__/
+*.log
+*.spec
+test_music/
+test.wav
+check.mp3
+test-*.tmp
+dist/
+/desktop.png
+/mobile.png
+/download.png
